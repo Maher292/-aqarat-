@@ -23,13 +23,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # Turns on GitHub Pages for the repo (build_type = workflow) the first
-      # time this runs, so no manual Settings click is needed.
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-
       - name: Install pnpm
         uses: pnpm/action-setup@v4
         with:
@@ -42,7 +35,11 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile
+        # --ignore-scripts skips optional native build scripts (swc, msw,
+        # unrs-resolver) that aren't needed to build the static site and fail on
+        # the CI runner. The esbuild/rollup/tailwind/lightningcss binaries are
+        # prebuilt packages, so `vite build` still works without them.
+        run: pnpm install --no-frozen-lockfile --ignore-scripts
 
       # base path must be /<repo-name>/ so assets resolve under
       # https://<user>.github.io/<repo-name>/ . It is derived automatically
