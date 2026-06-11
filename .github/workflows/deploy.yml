@@ -1,0 +1,73 @@
+name: Deploy Aqarat to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Permissions the GITHUB_TOKEN needs to publish to Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow only one concurrent deployment; let the latest win
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.5.3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      # base path must be /<repo-name>/ so assets resolve under
+      # https://<user>.github.io/<repo-name>/ . It is derived automatically
+      # from the repository name, so renaming the repo just works.
+      - name: Build
+        env:
+          NODE_ENV: production
+          PORT: "5173"
+          BASE_PATH: "/${{ github.event.repository.name }}/"
+        run: pnpm --filter @workspace/aqarat build
+
+      # GitHub Pages has no SPA fallback; serving index.html for unknown
+      # routes lets client-side routing (wouter) handle deep links.
+      - name: SPA 404 fallback
+        run: cp artifacts/aqarat/dist/public/index.html artifacts/aqarat/dist/public/404.html
+
+      # Stop GitHub Pages' Jekyll from ignoring files that start with "_"
+      - name: Disable Jekyll
+        run: touch artifacts/aqarat/dist/public/.nojekyll
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: artifacts/aqarat/dist/public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,16 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "aqarat",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@workspace/aqarat", "dev"],
+      "port": 5173,
+      "env": {
+        "PORT": "5173",
+        "BASE_PATH": "/",
+        "NODE_ENV": "development"
+      }
+    }
+  ]
+}

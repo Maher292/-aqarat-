@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+**/dist/
+*.tsbuildinfo
+
+# Vite cache
+.vite/
+**/.vite/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# OS / editor junk
+.DS_Store
+**/.DS_Store
+Thumbs.db
+
+# Replit artifacts
+.replit
+replit.nix
+**/.replit-artifact/
+
+# Local Windows-compat backup of the workspace config
+pnpm-workspace.yaml.replit-backup
