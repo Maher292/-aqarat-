@@ -23,6 +23,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Turns on GitHub Pages for the repo (build_type = workflow) the first
+      # time this runs, so no manual Settings click is needed.
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
       - name: Install pnpm
         uses: pnpm/action-setup@v4
         with:
